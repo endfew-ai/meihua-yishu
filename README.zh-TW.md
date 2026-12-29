@@ -41,8 +41,13 @@
 ### 1. 安裝核心套件與 CLI
 
 ```bash
-pip install meihua-yishu
-# 或從原始碼安裝含開發測試套件：
+# 直接安裝 GitHub Release v1.0.0 封裝檔：
+pip install "https://github.com/endfew-ai/meihua-yishu/releases/download/v1.0.0/meihua_yishu-1.0.0-py3-none-any.whl"
+
+# 或從 GitHub 原始碼安裝：
+pip install "git+https://github.com/endfew-ai/meihua-yishu.git"
+
+# 或本地開發模式安裝：
 pip install -e ".[dev]"
 ```
 
@@ -90,6 +95,7 @@ mypy src/meihua_yishu
 - [系統架構與確定性護欄設計 (`docs/architecture.md`)](docs/architecture.md)
 - [REST API 介面說明 (`docs/api.md`)](docs/api.md)
 - [MCP Server 整合指南 (`docs/mcp.md`)](docs/mcp.md)
+- [CI / 安全掃描 / 發布工作流程規格 (`docs/workflows/`)](docs/workflows/)
 - [反向代理與安全對外連線指南 (`deploy/EXTERNAL_ACCESS.md`)](deploy/EXTERNAL_ACCESS.md)
 - [AI 協作與維護規範 (`AGENTS.md`)](AGENTS.md)
 - [安全政策 (`SECURITY.md`)](SECURITY.md)

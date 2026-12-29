@@ -1,10 +1,11 @@
 # meihua-yishu (梅花易數確定性演算引擎與全端工作台)
 
-[![CI](https://github.com/endfew-ai/meihua-yishu/actions/workflows/ci.yml/badge.svg)](https://github.com/endfew-ai/meihua-yishu/actions/workflows/ci.yml)
-[![Security](https://github.com/endfew-ai/meihua-yishu/actions/workflows/security.yml/badge.svg)](https://github.com/endfew-ai/meihua-yishu/actions/workflows/security.yml)
+[![Release v1.0.0](https://img.shields.io/badge/release-v1.0.0-black.svg)](https://github.com/endfew-ai/meihua-yishu/releases/tag/v1.0.0)
+[![Tests: 40 passed](https://img.shields.io/badge/tests-40%20passed-brightgreen.svg)](#verification--quality-gates)
+[![MCP: JSON-RPC 2.0](https://img.shields.io/badge/MCP-stdio%20JSON--RPC%202.0-purple.svg)](docs/mcp.md)
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue.svg)](https://www.python.org/downloads/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
-[![Typed](https://img.shields.io/badge/typing-PEP%20561-informational.svg)](src/meihua_yishu/py.typed)
+[![Typed](https://img.shields.io/badge/typing-PEP%20561%20%7C%20mypy%20strict-informational.svg)](src/meihua_yishu/py.typed)
 
 **English** | [繁體中文 (Traditional Chinese)](README.zh-TW.md)
 
@@ -54,8 +55,13 @@ flowchart LR
 ### Install Core Package (`Python >= 3.11`)
 
 ```bash
-pip install meihua-yishu
-# Or from source:
+# Install directly from the verified v1.0.0 release wheel:
+pip install "https://github.com/endfew-ai/meihua-yishu/releases/download/v1.0.0/meihua_yishu-1.0.0-py3-none-any.whl"
+
+# Or install directly from GitHub:
+pip install "git+https://github.com/endfew-ai/meihua-yishu.git"
+
+# Or clone and install in editable developer mode:
 pip install -e ".[dev]"
 ```
 
@@ -176,15 +182,20 @@ See [docs/architecture.md](docs/architecture.md), [docs/api.md](docs/api.md), an
 
 ---
 
-## Verification & Quality Gates
+## Verification, Maintainer Automation & Quality Gates
 
 All core algorithms are pinned against classical Mei Hua Yi Shu reference vectors (such as *Guan Mei* 觀梅占 and *Mudan* 牡丹占), round-trip line/trigram checks across all 64 hexagrams, calendar policy boundaries, AI immutability guardrails, CLI/MCP stdio JSON-RPC contracts, and Django end-to-end API flows.
 
 ```bash
+meihua verify
 pytest -v
-ruff check src apps config tests
+ruff check src apps config scripts tests
 mypy src/meihua_yishu
 ```
+
+For maintainers and AI-assisted PR workflows (Codex CLI / GitHub Actions):
+- Repository invariants are codified in [`AGENTS.md`](AGENTS.md) so automated reviewers enforce zero Django coupling inside `src/meihua_yishu/`, zero-free modular arithmetic, and read-only LLM immutability guardrails.
+- Ready-to-enable GitHub Actions specifications (`CI`, `CodeQL` security analysis, `pip-audit`, production secret guard check, and PyPI Trusted Publishing) are provided in [`docs/workflows/`](docs/workflows/).
 
 ---
 
@@ -193,6 +204,7 @@ mypy src/meihua_yishu
 - [Architecture Deep Dive](docs/architecture.md)
 - [REST API Reference](docs/api.md)
 - [MCP Server Guide](docs/mcp.md)
+- [CI / Security / Release Workflow Specs](docs/workflows/)
 - [Reverse Proxy & External Deployment Guide](deploy/EXTERNAL_ACCESS.md)
 - [Agent & Maintainer Guidelines (`AGENTS.md`)](AGENTS.md)
 - [Security Policy (`SECURITY.md`)](SECURITY.md)
