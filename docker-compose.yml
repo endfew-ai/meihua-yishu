@@ -1,0 +1,118 @@
+name: meihua-yishu
+
+services:
+  web:
+    build: .
+    container_name: meihua-yishu-web
+    restart: unless-stopped
+    env_file:
+      - .env
+    ports:
+      - "${MEIHUA_WEB_BIND:-127.0.0.1}:${MEIHUA_WEB_PORT:-4140}:4140"
+    volumes:
+      - ./media:/app/media
+      - ./staticfiles:/app/staticfiles
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - meihua_yishu_net
+
+  db:
+    image: postgres:16-alpine
+    container_name: meihua-yishu-db
+    restart: unless-stopped
+    env_file:
+      - .env
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-meihua} -d ${POSTGRES_DB:-meihua}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - meihua_yishu_net
+
+  redis:
+    image: redis:7-alpine
+    container_name: meihua-yishu-redis
+    restart: unless-stopped
+    profiles:
+      - async
+    volumes:
+      - redis_data:/data
+    networks:
+      - meihua_yishu_net
+
+  ollama:
+    image: ollama/ollama:latest
+    container_name: meihua-yishu-ollama
+    restart: unless-stopped
+    profiles:
+      - ai
+    ports:
+      - "${MEIHUA_OLLAMA_PORT:-11435}:11434"
+    volumes:
+      - ollama_data:/root/.ollama
+    networks:
+      - meihua_yishu_net
+
+  ollama-pull:
+    image: ollama/ollama:latest
+    container_name: meihua-yishu-ollama-pull
+    profiles:
+      - ai
+    environment:
+      - OLLAMA_HOST=http://ollama:11434
+    entrypoint: ["/bin/sh", "-c"]
+    command: "sleep 8 && ollama pull ${AI_MODEL:-qwen3:4b}"
+    depends_on:
+      - ollama
+    volumes:
+      - ollama_data:/root/.ollama
+    networks:
+      - meihua_yishu_net
+
+  caddy:
+    image: caddy:2-alpine
+    container_name: meihua-yishu-caddy
+    restart: unless-stopped
+    profiles:
+      - public
+    env_file:
+      - .env
+    ports:
+      - "${MEIHUA_CADDY_HTTP_PORT:-4180}:80"
+      - "${MEIHUA_CADDY_HTTPS_PORT:-4443}:443"
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - web
+    networks:
+      - meihua_yishu_net
+
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    container_name: meihua-yishu-cloudflared
+    restart: unless-stopped
+    profiles:
+      - tunnel
+    command: tunnel --no-autoupdate run --token ${CLOUDFLARED_TOKEN}
+    depends_on:
+      - web
+    networks:
+      - meihua_yishu_net
+
+volumes:
+  postgres_data:
+  redis_data:
+  ollama_data:
+  caddy_data:
+  caddy_config:
+
+networks:
+  meihua_yishu_net:
+    name: meihua_yishu_net

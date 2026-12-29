@@ -1,0 +1,105 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "meihua-yishu"
+version = "1.0.0"
+description = "Deterministic Mei Hua Yi Shu (Plum Blossom Numerology) engine, CLI, MCP server, and guardrailed self-hosted Django workbench."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.11"
+authors = [
+  { name = "endfew", email = "endfew@gmail.com" },
+]
+keywords = [
+  "iching",
+  "meihua-yishu",
+  "hexagram",
+  "chinese-calendar",
+  "deterministic",
+  "mcp",
+  "ai-guardrails",
+  "django",
+]
+classifiers = [
+  "Development Status :: 5 - Production/Stable",
+  "Intended Audience :: Developers",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Topic :: Software Development :: Libraries :: Python Modules",
+  "Topic :: Scientific/Engineering",
+  "Typing :: Typed",
+]
+dependencies = [
+  "lunardate>=0.2.2,<0.3",
+]
+
+[project.optional-dependencies]
+server = [
+  "Django>=5.2,<5.3",
+  "psycopg[binary]>=3.2,<3.3",
+  "gunicorn>=23.0,<24.0",
+  "celery>=5.5,<5.6",
+  "redis>=5.2,<5.3",
+  "requests>=2.32,<2.33",
+]
+images = [
+  "Pillow>=10.4,<12.0",
+]
+dev = [
+  "pytest>=8.3,<9.0",
+  "pytest-django>=4.10,<5.0",
+  "ruff>=0.9.0",
+  "mypy>=1.14.0",
+  "build>=1.2.0",
+]
+all = [
+  "meihua-yishu[server,images,dev]",
+]
+
+[project.scripts]
+meihua = "meihua_yishu.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/endfew-ai/meihua-yishu"
+Repository = "https://github.com/endfew-ai/meihua-yishu"
+Documentation = "https://github.com/endfew-ai/meihua-yishu/tree/main/docs"
+Issues = "https://github.com/endfew-ai/meihua-yishu/issues"
+Changelog = "https://github.com/endfew-ai/meihua-yishu/blob/main/CHANGELOG.md"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+meihua_yishu = ["py.typed"]
+
+[tool.pytest.ini_options]
+DJANGO_SETTINGS_MODULE = "config.settings"
+python_files = ["test_*.py", "*_tests.py"]
+testpaths = ["tests"]
+pythonpath = ["src", "."]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+src = ["src", "apps", "config", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
+ignore = ["E501"]
+
+[tool.mypy]
+python_version = "3.11"
+files = ["src/meihua_yishu"]
+strict = true
+warn_unused_configs = true
+disallow_untyped_defs = true
+
+[[tool.mypy.overrides]]
+module = ["lunardate"]
+ignore_missing_imports = true

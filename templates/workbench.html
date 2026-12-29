@@ -1,0 +1,330 @@
+{% load static %}
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>梅花易數問卦台</title>
+  <link rel="stylesheet" href="{% static 'css/workbench.css' %}?v=20260513-public-assets">
+</head>
+<body>
+  <main class="app-shell">
+    <section class="hero">
+      <picture class="hero-art">
+        <source
+          type="image/webp"
+          media="(max-width: 680px)"
+          srcset="{% static 'img/optimized/automation-ui-hero-20260513-768.webp' %}">
+        <source
+          type="image/webp"
+          srcset="{% static 'img/optimized/automation-ui-hero-20260513-768.webp' %} 768w, {% static 'img/optimized/automation-ui-hero-20260513-1280.webp' %} 1280w, {% static 'img/optimized/automation-ui-hero-20260513-1920.webp' %} 1920w"
+          sizes="100vw">
+        <img src="{% static 'img/optimized/automation-ui-hero-20260513-1280.webp' %}" alt="" decoding="async" fetchpriority="high">
+      </picture>
+      <div class="hero-shade"></div>
+      <nav class="topbar" aria-label="主選單">
+        <a class="brand-mark" href="/">梅花易數</a>
+        <a class="admin-link" href="/admin/">後台</a>
+      </nav>
+      <div class="hero-copy">
+        <p class="eyebrow">請卦 → 看結果 → 讀建議</p>
+        <h1><span class="brush-title">梅花易數</span><span>問卦台</span></h1>
+        <p class="lead">輸入問題，按下請卦，系統直接顯示卦象結果與可執行建議。細節資料可在進階區展開查看。</p>
+        <div class="element-seals" aria-label="象意元素">
+          <span>天</span>
+          <span>地</span>
+          <span>水</span>
+          <span>火</span>
+          <span>山</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="workspace">
+      <aside class="left-rail">
+        <form id="divination-form" class="panel input-panel">
+          <div class="panel-title">
+            <span>1. 請卦</span>
+            <span class="seal">正</span>
+          </div>
+
+          <label>
+            你想問什麼？
+            <textarea id="question-text" name="question" rows="4" placeholder="例：今日合作是否可行？或：耳機不見了，還在家裡嗎？"></textarea>
+          </label>
+
+          <p class="simple-hint">不知道選哪個，就用「時間卦」。東西不見請選「失物」。生日、手機或數字符碼請選「靈數」。</p>
+
+          <section class="method-section">
+            <span class="section-label">起卦方式</span>
+            <div class="method-tabs">
+              <button id="method-time" class="secondary-button active" type="button">時間卦</button>
+              <button id="method-lost" class="ghost-button" type="button">失物</button>
+              <button id="method-life" class="ghost-button" type="button">靈數</button>
+              <button id="method-object" class="ghost-button subtle-method" type="button">物數</button>
+              <button id="method-sound" class="ghost-button subtle-method" type="button">聲音</button>
+              <button id="method-text" class="ghost-button subtle-method" type="button">字占</button>
+            </div>
+          </section>
+
+          <section class="time-section">
+            <span class="section-label">時間</span>
+            <div class="time-toolbar">
+              <button id="use-now" class="ghost-button" type="button">使用當下時間</button>
+              <button id="clear-time" class="ghost-button" type="button">手動時間</button>
+              <input id="timestamp" name="timestamp" class="wide-control" type="datetime-local" aria-label="時間">
+            </div>
+            <label>
+              時區
+              <select id="tzid-input" name="tzid">
+                <option value="Asia/Taipei">Asia/Taipei</option>
+                <option value="Asia/Hong_Kong">Asia/Hong_Kong</option>
+                <option value="Asia/Shanghai">Asia/Shanghai</option>
+                <option value="Asia/Tokyo">Asia/Tokyo</option>
+                <option value="America/Los_Angeles">America/Los_Angeles</option>
+                <option value="America/New_York">America/New_York</option>
+              </select>
+            </label>
+          </section>
+
+          <section id="time-fields" class="method-fields">
+            <span class="section-label">手動農曆數值</span>
+            <div class="policy-grid">
+              <label>年支數<input id="year-num" inputmode="numeric" pattern="[0-9]*" value="7"></label>
+              <label>農曆月<input id="month-num" inputmode="numeric" pattern="[0-9]*" value="3"></label>
+              <label>農曆日<input id="day-num" inputmode="numeric" pattern="[0-9]*" value="24"></label>
+              <label>時支數<input id="hour-num" inputmode="numeric" pattern="[0-9]*" value="9"></label>
+            </div>
+          </section>
+
+          <section id="number-fields" class="method-fields hidden">
+            <span class="section-label">其他起卦資料</span>
+            <div id="object-fields" class="numeric-method object-only">
+              <label>物數<input id="object-count" inputmode="numeric" pattern="[0-9]*" placeholder="例：14"></label>
+              <label>時數或輔助數<input id="context-count" inputmode="numeric" pattern="[0-9]*" placeholder="可留空"></label>
+            </div>
+            <div id="sound-fields" class="numeric-method sound-only hidden">
+              <label>聲數<input id="sound-count" inputmode="numeric" pattern="[0-9]*" placeholder="例：3"></label>
+              <label>停頓數<input id="pause-count" inputmode="numeric" pattern="[0-9]*" placeholder="可留空"></label>
+            </div>
+            <div id="text-fields" class="text-only hidden">
+              <label>文字
+                <textarea id="divination-text" rows="3" placeholder="輸入觸機文字或字占內容"></textarea>
+              </label>
+              <label>筆畫數<input id="stroke-count" inputmode="numeric" pattern="[0-9]*" placeholder="可留空"></label>
+            </div>
+          </section>
+
+          <section id="life-fields" class="method-fields hidden">
+            <span class="section-label">生命靈數</span>
+            <label>
+              數字符碼
+              <input id="life-code" placeholder="生日、手機、身分證數字，例如 19950102">
+            </label>
+            <label>
+              來源
+              <select id="life-number-source">
+                <option value="birthday">生日</option>
+                <option value="phone">手機</option>
+                <option value="id">身分證</option>
+                <option value="custom">自訂數字</option>
+              </select>
+            </label>
+          </section>
+
+          <section id="lost-fields" class="method-fields hidden">
+            <span class="section-label">失物資料</span>
+            <label>遺失物品<input id="lost-item-name" placeholder="例：耳機、鑰匙、證件"></label>
+            <label>
+              是否懷疑被拿走？
+              <select id="lost-theft">
+                <option value="unspecified">不確定</option>
+                <option value="no">偏向自己放錯</option>
+                <option value="yes">懷疑被拿走</option>
+              </select>
+            </label>
+            <label>最後看到的地方
+              <textarea id="lost-last-seen" rows="3" placeholder="例：客廳桌上、車上、辦公室抽屜"></textarea>
+            </label>
+            <label>
+              失物起法
+              <select id="lost-method">
+                <option value="meihua_time">時間卦</option>
+                <option value="one_number">物數</option>
+              </select>
+            </label>
+            <div id="lost-number-fields" class="numeric-method hidden">
+              <label>物數<input id="lost-number-a" inputmode="numeric" pattern="[0-9]*" placeholder="例：14"></label>
+              <label>輔助時數<input id="lost-number-b" inputmode="numeric" pattern="[0-9]*" placeholder="可留空"></label>
+              <label class="wide-control">第三數<input id="lost-number-c" inputmode="numeric" pattern="[0-9]*" placeholder="可留空"></label>
+            </div>
+            <input id="moving-count" type="hidden" value="">
+            <label>物品特徵
+              <input id="lost-item-traits" placeholder="例：金屬、黑色、小盒子、會發光">
+            </label>
+          </section>
+
+          <button class="primary-button big-action" type="submit">請卦</button>
+        </form>
+
+        <details class="panel interpretation-panel advanced-panel">
+          <summary>AI / 人工解讀工具</summary>
+          <textarea id="manual-interpretation" rows="6" placeholder="可補充你自己的判讀，或由規則/AI 產生後再修改。"></textarea>
+          <div class="ai-controls">
+            <label>
+              免費 AI 模型
+              <select id="ai-model"></select>
+            </label>
+            <label>
+              解讀風格
+              <select id="reading-profile">
+                <option value="humanized">人性化建議</option>
+                <option value="research">文獻研究</option>
+                <option value="concise">精簡重點</option>
+              </select>
+            </label>
+          </div>
+          <div class="button-row three-actions">
+            <button id="rule-interpretation" class="primary-button" type="button" disabled>規則解卦</button>
+            <button id="save-interpretation" class="secondary-button" type="button" disabled>保存解讀</button>
+            <button id="ask-ai" class="ghost-button" type="button" disabled>AI 輔助</button>
+          </div>
+          <div id="ai-status" class="ai-status">AI 可關閉；卦象演算永遠不交給 AI。</div>
+        </details>
+
+        <details class="panel outcome-panel advanced-panel">
+          <summary>後驗追蹤</summary>
+          <label>
+            實際結果
+            <textarea id="outcome-text" rows="5" placeholder="日後回填事情如何發展、是否應驗、找到什麼線索。"></textarea>
+          </label>
+          <label>
+            標籤
+            <input id="outcome-tags" placeholder="例：合作, 失物, 已找到">
+          </label>
+          <button id="save-outcome" class="secondary-button" type="button" disabled>保存後驗</button>
+        </details>
+      </aside>
+
+      <section class="main-board">
+        <div class="status-strip">
+          <div>
+            <span class="label">狀態</span>
+            <strong id="status">準備請卦</strong>
+          </div>
+          <div>
+            <span class="label">案例</span>
+            <strong id="session-id">尚未建立</strong>
+          </div>
+          <div>
+            <span class="label">演算法</span>
+            <strong>mhys-time-v1</strong>
+          </div>
+        </div>
+
+        <section class="ink-ribbon" aria-label="流程">
+          <span>請</span>
+          <span>卦</span>
+          <span>看</span>
+          <span>建</span>
+          <span>議</span>
+        </section>
+
+        <section class="panel result-panel">
+          <div class="panel-title">
+            <span>2. 結果</span>
+            <span id="moving-line" class="moving-pill">動爻 -</span>
+          </div>
+          <div id="hexagram-grid" class="hexagram-grid">
+            <article class="empty-state">按下「請卦」後，這裡會顯示本卦、變卦、互卦。</article>
+          </div>
+        </section>
+
+        <section class="panel reading-panel primary-reading-panel">
+          <div class="panel-title">
+            <span>3. 解卦建議</span>
+            <span id="reading-source" class="moving-pill">尚未產生</span>
+          </div>
+          <div id="reading-output" class="reading-output">
+            <article class="empty-state">請卦後會自動產生建議，不用再找按鈕。</article>
+          </div>
+        </section>
+
+        <details class="advanced-section">
+          <summary>進階資料：經文、體用、教學</summary>
+
+          <section class="panel scripture-panel">
+            <div class="panel-title">
+              <span>經文與依據</span>
+              <button id="export-json" class="ghost-button compact-button" type="button" disabled>匯出 JSON</button>
+            </div>
+            <div id="scripture-evidence" class="evidence-grid">
+              <article class="empty-state">建立案例後，這裡會顯示卦辭、爻辭、象傳與來源。</article>
+            </div>
+          </section>
+
+          <section class="detail-grid">
+            <article class="panel chronology-panel">
+              <div class="panel-title">
+                <span>時間正規化</span>
+              </div>
+              <dl id="chronology-list" class="data-list"></dl>
+            </article>
+
+            <article class="panel body-panel">
+              <div class="panel-title">
+                <span>體用與規則</span>
+              </div>
+              <dl id="body-use-list" class="data-list"></dl>
+            </article>
+          </section>
+
+          <section class="panel element-panel">
+            <div class="panel-title">
+              <span>五行體用</span>
+              <span id="hexagram-check" class="moving-pill">卦畫檢核</span>
+            </div>
+            <div class="element-board">
+              <div class="element-orbit" aria-label="五行圖">
+                <span data-element="木">木</span>
+                <span data-element="火">火</span>
+                <span data-element="土">土</span>
+                <span data-element="金">金</span>
+                <span data-element="水">水</span>
+              </div>
+              <div class="element-reading">
+                <dl id="element-list" class="data-list"></dl>
+              </div>
+            </div>
+          </section>
+
+          <section class="panel teaching-panel">
+            <div class="panel-title">
+              <span>快速教學</span>
+            </div>
+            <div class="teaching-grid">
+              <article>
+                <span class="label">起卦公式</span>
+                <p>上卦 = 年 + 月 + 日 除 8；下卦 = 年 + 月 + 日 + 時 除 8；動爻除 6。餘 0 取 8 或 6。</p>
+              </article>
+              <article>
+                <span class="label">三個重點</span>
+                <p>本卦看當下，互卦看中間，變卦看趨勢。主畫面先看這三個即可。</p>
+              </article>
+              <article>
+                <span class="label">解卦方式</span>
+                <p>先看卦義與動爻，再看體用生剋，最後才看經文、錯卦、綜卦與案例追蹤。</p>
+              </article>
+              <article>
+                <span class="label">AI 原則</span>
+                <p>AI 只負責把結果說得更好懂，不參與起卦，也不能修改卦象。</p>
+              </article>
+            </div>
+          </section>
+        </details>
+      </section>
+    </section>
+  </main>
+  <script src="{% static 'js/workbench.js' %}?v=20260513-public-assets"></script>
+</body>
+</html>
