@@ -36,7 +36,7 @@ classifiers = [
   "Typing :: Typed",
 ]
 dependencies = [
-  "lunardate>=0.2.2,<0.3",
+  "lunardate>=0.2.2,<0.4",
 ]
 
 [project.optional-dependencies]
